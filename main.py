@@ -17,21 +17,39 @@ EXCUSE = (
     "that my brain marked the meeting attended."
 )
 
-assert EXCUSE.endswith(".") and EXCUSE.count(".") == 1
-assert len(EXCUSE.split()) <= 20
-assert 1 <= len(EXCUSE) <= 150
+def validate_excuse(line: str) -> None:
+    """Brief guards: one sentence, at most 20 words, at most 150 chars.
+
+    Fail loudly here rather than ship a line the gates would reject.
+    The internal-punctuation check also catches a stray second
+    sentence hiding behind a question or exclamation mark.
+    """
+    assert line == line.strip() and "\n" not in line
+    assert line.endswith(".") and line.count(".") == 1
+    assert "?" not in line and "!" not in line
+    assert 1 <= len(line.split()) <= 20
+    assert 1 <= len(line) <= 150
+
+
+def write_entry(directory: str) -> str:
+    os.makedirs(directory, exist_ok=True)
+    path = os.path.join(directory, "entry.txt")
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(EXCUSE + "\n")
+    # Read back so a silent short write cannot pass as success.
+    with open(path, encoding="utf-8") as fh:
+        assert fh.read() == EXCUSE + "\n"
+    return path
 
 
 def main() -> None:
+    validate_excuse(EXCUSE)
     try:
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-            fh.write(EXCUSE + "\n")
+        write_entry("/output")
     except OSError:
-        local_dir = os.path.join(os.getcwd(), "output")
-        os.makedirs(local_dir, exist_ok=True)
-        with open(os.path.join(local_dir, "entry.txt"), "w", encoding="utf-8") as fh:
-            fh.write(EXCUSE + "\n")
+        # Running locally without permission to create /output:
+        # fall back to ./output/entry.txt so the line is still produced.
+        write_entry(os.path.join(os.getcwd(), "output"))
 
 
 if __name__ == "__main__":
