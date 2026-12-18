@@ -7,9 +7,14 @@ after completely forgetting an important meeting.
 
 import os
 
+# Revision: the calendar draft blamed a reminder, which sounds like
+# an excuse about software. Rehearsing an update so well that the
+# brain marks the meeting attended is more human, more original,
+# and still something an employee could actually say to a boss;
+# it also lands the joke on the final word.
 EXCUSE = (
-    "Sorry, my calendar reminded me so confidently "
-    "that I assumed I had already attended."
+    "Sorry, I rehearsed my update so well "
+    "that my brain marked the meeting attended."
 )
 
 assert EXCUSE.endswith(".") and EXCUSE.count(".") == 1
